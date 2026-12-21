@@ -634,7 +634,7 @@ body.gl[data-t=E2] .app.lnd2m,[data-t=E2] .app.lnd2m{background:
 .lnd2m .fw2{font-size:17px}
 .mwr .fw2{transform:none!important;gap:0}.mwr .fw2 i{display:none}
 .mbar{position:sticky;bottom:0;z-index:30;display:flex;gap:10px;padding:34px 16px 16px;background:linear-gradient(rgba(34,24,60,0),rgba(34,24,60,.94) 52%)}
-.mbar{gap:8px}.mbar .btn{flex:1;text-align:center;padding:17px 4px!important;font-size:15px!important;white-space:nowrap;transition:flex .4s cubic-bezier(.2,.8,.2,1),opacity .3s ease,font-size .3s ease,margin .4s ease,padding .4s ease}.mbar .btn.p{flex:.72}.mbar .btn.how{flex:0 0 0;min-width:0;max-width:0;padding-left:0!important;padding-right:0!important;margin-left:-8px;opacity:0;visibility:hidden;overflow:hidden;pointer-events:none}.mbar.end .btn{font-size:13px!important}.mbar.end .btn.p{flex:.6}.mbar.end .btn.how{flex:1;max-width:none;padding-left:4px!important;padding-right:4px!important;margin-left:0;opacity:1;visibility:visible;pointer-events:auto}
+.mbarfix,.mbarfix.app{position:fixed!important;left:0;right:0;bottom:0;z-index:30;background:none!important;overflow:visible!important;isolation:auto!important;width:auto!important;min-height:0!important}.mbarfix .mbar{position:static}.mbar{gap:8px}.mbar .btn{flex:1;text-align:center;padding:17px 4px!important;font-size:15px!important;white-space:nowrap;transition:flex .4s cubic-bezier(.2,.8,.2,1),opacity .3s ease,font-size .3s ease,margin .4s ease,padding .4s ease}.mbar .btn.p{flex:.72}.mbar .btn.how{flex:0 0 0;min-width:0;max-width:0;padding-left:0!important;padding-right:0!important;margin-left:-8px;opacity:0;visibility:hidden;overflow:hidden;pointer-events:none}.mbar.end .btn{font-size:14px!important;padding-left:10px!important;padding-right:10px!important}.mbar.end .btn.p{flex:.62}.mbar.end .btn.how{flex:0 0 44px;max-width:44px;padding-left:0!important;padding-right:0!important;margin-left:0;opacity:1;visibility:visible;pointer-events:auto;font-size:14px!important;font-weight:600}
 .gal2.mob{margin-top:0;padding:20px 16px 40px;--gk:.5;position:relative;z-index:2}
 .gal2.mob h2{font-size:46px}.gal2.mob .gs{font-size:14px;max-width:none}
 .gal2.mob .gg{grid-template-columns:1fr 1fr;gap:10px;margin-top:26px}
@@ -1366,7 +1366,7 @@ const mockOld=`<div class="phone2"><i class="sb a"></i><i class="sb b"></i><i cl
  const mock=`<div class="phw"><div class="phglow"></div>${ph3h}</div>`;
  if(mv){
   const mwd=LMW.map(wd).join(''),note='<div class="mdesc">Turn words, photos and video into animated type posters. Make stories, covers and promos, then export as video, image or still.</div><div class="mnote">Free &middot; runs in your browser &middot; no sign-up</div>',
-  bar='<div class="mbar"><span class="btn p go" data-a="go:editor">Start</span><span class="btn q go" data-a="go:templates">Start from template</span><span class="btn q go how" data-a="go:how">How it works</span></div>',
+  bar='<div class="mbar"><span class="btn p go" data-a="go:editor">Start</span><span class="btn q go" data-a="go:templates">Start from template</span><span class="btn q go how" data-a="go:how" role="button" aria-label="How it works" title="How it works">?</span></div>',
   hd='<h1 class="hdm"><span class="ol">Make</span><span class="fl">waves.</span></h1>',
   cur=(LMW.find(a=>a[0]===S.fx)||['','wave'])[1].toLowerCase();
   const hero=`<div class="mh">${hd}</div>${note}<div class="mph"><div class="phglow"></div>${ph3h}</div>`;
@@ -1450,7 +1450,7 @@ function render(){histSync();if(S.scr==='editor'&&PSC!=='editor'&&PSC!=='export'
  const SCS='.panel,.psheet,.tgrid,.cw3,.cen,.pcanvas';const keep=key===window.__rk?[...$('stage').querySelectorAll(SCS)].map((e,i)=>[i,e.scrollTop,e.scrollLeft]):[];
  window.__rk=key;
  if(S.sel==='text'&&!S.T.length)S.sel='none';if(S.sel==='image'&&!S.hasImg)S.sel='none';
- window.__rend=1;$('stage').innerHTML=screen();attachBG();afterRender();window.__rend=0;
+ window.__rend=1;{const o=document.getElementById('mbarfix');if(o)o.remove()}$('stage').innerHTML=screen();{const mb=document.querySelector('#stage .mbar');if(mb){const h=mb.offsetHeight,sp=document.createElement('div');sp.className='mbspc';sp.style.height=Math.max(0,h-34)+'px';mb.parentNode.insertBefore(sp,mb);const w=document.createElement('div'),ap=document.querySelector('#stage .app');w.id='mbarfix';w.className='mbarfix app';if(ap)w.setAttribute('style',(ap.getAttribute('style')||'').split(';').filter(x=>/^\s*--/.test(x)).join(';'));w.appendChild(mb);document.body.appendChild(w)}}attachBG();afterRender();window.__rend=0;
  const rest=()=>{if(keep.length){const all=$('stage').querySelectorAll(SCS);keep.forEach(([i,t,l])=>{const e=all[i];if(e&&(t||l)){e.scrollTop=t;e.scrollLeft=l}})}};
  fitStage();TXK='';applyText();rest();requestAnimationFrame(rest);
 }
