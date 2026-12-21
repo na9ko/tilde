@@ -426,7 +426,7 @@ select.sel:focus,textarea.sel:focus{border-color:var(--c1)}
 .l2l{position:absolute;left:72px;top:176px;z-index:1}
 .hd3{font:400 148px/.86 Anton;text-transform:uppercase;color:#EFEDF2;margin:0;white-space:nowrap}
 .hd3 .ol{display:block;color:transparent;-webkit-text-stroke:1.6px #EFEDF2}.hd3 .fl{display:block;margin-top:12px;margin-left:-3px}
-.l2b{margin-top:30px;position:relative;z-index:3}.l2d{margin-top:26px;max-width:600px;font:400 17px/1.45 'Space Grotesk',sans-serif;color:#EFEDF2;opacity:.86;position:relative;z-index:3}.l2note{margin-top:16px;font:400 13px 'Barlow Condensed';letter-spacing:.14em;text-transform:uppercase;color:#CDC4F0;opacity:.7}
+.l2b{margin-top:30px;position:relative;z-index:3}.l2d{margin-top:28px;max-width:560px;font:400 19px/1.45 'Space Grotesk',sans-serif;color:#EFEDF2;opacity:.9;position:relative;z-index:3}.l2note{margin-top:20px;font:400 13px 'Barlow Condensed';letter-spacing:.14em;text-transform:uppercase;color:#CDC4F0;opacity:.7}
 .l2sc{position:absolute;z-index:4;color:#EFEDF2}
 .phw{position:absolute;left:0;top:0;width:100%;height:800px;z-index:2;pointer-events:none}
 .phw .ph3{filter:drop-shadow(0 0 34px rgba(165,135,255,.42)) drop-shadow(-22px 30px 34px rgba(8,4,26,.4))}
@@ -1300,7 +1300,7 @@ const mockOld=`<div class="phone2"><i class="sb a"></i><i class="sb b"></i><i cl
  const ph3h=`<div class="ph3"><div class="ph3b">${sl}<div class="ph3f">${scr}</div>${pbtn}</div></div>`;
  const mock=`<div class="phw"><div class="phglow"></div>${ph3h}</div>`;
  if(mv){
-  const mwd=LMW.map(wd).join(''),note='<div class="mdesc">Turn words, photos and video into animated type posters. Make stories, covers and promos, then export as video or image.</div><div class="mnote">Free &middot; runs in your browser &middot; no sign-up</div>',
+  const mwd=LMW.map(wd).join(''),note='<div class="mdesc">Turn words, photos and video into animated type posters. Make stories, covers and promos, then export as video, image or still.</div><div class="mnote">Free &middot; runs in your browser &middot; no sign-up</div>',
   bar='<div class="mbar"><span class="btn p go" data-a="go:editor">Start</span><span class="btn q go" data-a="go:templates">Start from template</span></div>',
   hd='<h1 class="hdm"><span class="ol">Make</span><span class="fl">waves.</span></h1>',
   cur=(LMW.find(a=>a[0]===S.fx)||['','wave'])[1].toLowerCase();
@@ -1309,7 +1309,7 @@ const mockOld=`<div class="phone2"><i class="sb a"></i><i class="sb b"></i><i cl
 
 
  return `<div class="app desktop lnd lnd2" style="${ps()}">${nav2(0)}<div class="l2">
-  <div class="l2l"><h1 class="hd3"><span class="ol">Make</span><span class="fl">waves.</span></h1><div class="row g12 l2b"><span class="btn p go xl" data-a="go:editor">Start</span><span class="btn q go xl" style="padding:20px 28px!important" data-a="go:templates">Start from template</span></div><div class="l2d">Turn words, photos and video into animated type posters.<br>Make stories, covers and promos, then export as video or image.</div><div class="l2note">Free &middot; runs in your browser &middot; no sign-up</div></div>
+  <div class="l2l"><h1 class="hd3"><span class="ol">Make</span><span class="fl">waves.</span></h1><div class="row g12 l2b"><span class="btn p go xl" data-a="go:editor">Start</span><span class="btn q go xl" style="padding:20px 28px!important" data-a="go:templates">Start from template</span></div><div class="l2d">Turn words, photos and video into animated<br>type posters. Make stories, covers and promos,<br>then export as video, image or still.</div><div class="l2note">Free &middot; runs in your browser &middot; no sign-up</div></div>
   ${mock}
   <div class="l2r">${LMW.map(wd).join('')}<div class="l2m">&amp; many more.</div></div><div class="l2sc" data-a="sc:gal" title="Scroll">${'<svg viewBox="0 0 18 18" fill="none" stroke="#EFEDF2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2.5v13M3.5 10 9 15.5 14.5 10"/></svg>'}</div>
  </div>${galHTML()}</div>`}
@@ -1370,7 +1370,7 @@ function fitStage(){const ph=S.d==='phone',vw=innerWidth,vh=innerHeight,st=$('st
   const l2l=ap0.querySelector('.l2l'),tr=l2l?l2l.offsetLeft+l2l.offsetWidth:520,cx=Math.round((tr+wl)/2)+20;
   sv('--ps3',s3.toFixed(4));sv('--pl',(cx-180*s3).toFixed(1)+'px');sv('--pt',(cy-376*s3).toFixed(1)+'px');sv('--gr',r.toFixed(3));sv('--gl',(cx-260*r).toFixed(1)+'px');sv('--gt',(cy-320*r).toFixed(1)+'px')}
  st.style.width=AW+'px';st.style.marginLeft='0';st.style.marginTop='0';st.style.transform=`scale(${k})`;
- {const mp=ap0&&ap0.querySelector('.mph');if(mp){const vhk=vh/k,top=(mp.getBoundingClientRect().top-ap0.getBoundingClientRect().top)/k,mb=ap0.querySelector('.mbar'),av=vhk-top-(mb?mb.offsetHeight-34:60)-8;mp.style.setProperty('--pk',Math.max(.42,Math.min(.82,(av-16)/752)).toFixed(3))}}
+ {const mp=ap0&&ap0.querySelector('.mph');if(mp){const vhk=vh/k,top=(mp.getBoundingClientRect().top-ap0.getBoundingClientRect().top)/k,mb=ap0.querySelector('.mbar'),av=vhk-top-(mb?mb.offsetHeight-34:60)-8;mp.style.setProperty('--pk','.72')}}
  galFit();$('wrap').style.height=Math.ceil(app?app.getBoundingClientRect().height:800*k)+'px';hintPos()}
 addEventListener('load',()=>{setTimeout(fitStage,300);setTimeout(fitStage,1500)});
 function setDev(){const d=innerWidth<760||(innerWidth<1100&&innerHeight>innerWidth)?'phone':'desktop';if(d!==S.d){S.d=d;return true}return false}
