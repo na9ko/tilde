@@ -416,14 +416,14 @@ select.sel:focus,textarea.sel:focus{border-color:var(--c1)}
 .fw.act{text-shadow:0 0 18px color-mix(in srgb,var(--wc) 70%,transparent)}
 
 /* landing v3 */
-.lnd2 .nav2 .cw3{width:1136px!important}
+.lnd2 .nav2 .cw3{width:var(--cw,1136px)!important}
 .lnd2 .l2{position:absolute;inset:0;z-index:2}
 .l2l{position:absolute;left:72px;top:176px;z-index:1}
 .hd3{font:400 148px/.86 Anton;text-transform:uppercase;color:#EFEDF2;margin:0;white-space:nowrap}
 .hd3 .ol{display:block;color:transparent;-webkit-text-stroke:1.6px #EFEDF2}.hd3 .fl{display:block;margin-top:12px;margin-left:-3px}
 .l2b{margin-top:30px;position:relative;z-index:3}.l2note{margin-top:16px;font:400 13px 'Barlow Condensed';letter-spacing:.14em;text-transform:uppercase;color:#CDC4F0;opacity:.7}
 .l2sc{position:absolute;z-index:4;color:#EFEDF2}
-.phw{position:absolute;left:0;top:0;width:1280px;height:800px;z-index:2;pointer-events:none}
+.phw{position:absolute;left:0;top:0;width:100%;height:800px;z-index:2;pointer-events:none}
 .phw .ph3{filter:drop-shadow(0 0 34px rgba(165,135,255,.42)) drop-shadow(-22px 30px 34px rgba(8,4,26,.4))}
 
 .phglow{position:absolute;left:var(--gl,440px);width:calc(520px*var(--gr,1));top:var(--gt,100px);height:calc(640px*var(--gr,1));background:radial-gradient(closest-side,rgba(185,164,255,.32),transparent);z-index:-1}
@@ -554,7 +554,7 @@ select.sel:focus,textarea.sel:focus{border-color:var(--c1)}
 .ig .igb svg{height:27px;width:auto;margin-top:7px;flex:none}
 .ig .igb:after{content:"";position:absolute;left:50%;bottom:7px;width:124px;height:4.5px;margin-left:-62px;border-radius:3px;background:#fff}
 /* scroll icon */
-.l2sc{left:auto!important;right:72px;bottom:30px;width:46px!important;height:46px;border:1.5px solid rgba(239,237,242,.55);border-radius:50%;display:grid;place-items:center;cursor:pointer;pointer-events:auto!important;opacity:.9;transition:background .25s,border-color .25s}
+.l2sc{left:auto!important;right:72px;bottom:var(--ab,90px);width:46px!important;height:46px;border:1.5px solid rgba(239,237,242,.55);border-radius:50%;display:grid;place-items:center;cursor:pointer;pointer-events:auto!important;opacity:.9;transition:background .25s,border-color .25s}
 .l2sc:hover{background:rgba(239,237,242,.14);border-color:#EFEDF2}
 .l2sc svg{width:18px;height:18px;animation:scd 1.7s ease-in-out infinite}
 @keyframes scd{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
@@ -1344,18 +1344,20 @@ function screen(){const ph=S.d==='phone';const sc=S.scr;
  if(sc==='export')return exportScr(ph);{const m=ph?phone():desktop();return S.lv?m.replace(/<\/div>$/,`<div class="mdl ${ph?'sheet':''}"><div class="card2"><div style="font:700 20px 'Space Grotesk'">Leave the editor?</div><div class="fine">Leaving clears your current project. Export it first if you want to keep it.</div><span class="btn p go" style="text-align:center;padding:13px" data-a="lv:1">Leave and lose project</span><span class="btn q go" style="text-align:center;padding:12px" data-a="lv:0">Keep editing</span></div></div></div>`):m}}
 
 let LK=1;
-function fitStage(){const ph=S.d==='phone',W=ph?390:1280,vw=innerWidth,vh=innerHeight,st=$('stage'),app=st.querySelector('.app'),ap0=st.querySelector('.app.lnd2,.app.lnd2m,.app.howp'),auto=!!ap0;
- const k=auto?Math.min(vw/W,ph?1.5:1.1):Math.min(vw/W,vh/800,ph?1.6:1.3);LK=k;const AW=vw/k;
+function fitStage(){const ph=S.d==='phone',vw=innerWidth,vh=innerHeight,st=$('stage'),app=st.querySelector('.app'),ap0=st.querySelector('.app.lnd2,.app.lnd2m,.app.howp'),auto=!!ap0;
+ const W0=ph?390:1280,k=auto?Math.min(vw/W0,ph?1.5:1.1):Math.min(vw/W0,vh/800,ph?1.6:1.3);LK=k;const AW=vw/k,lw=!!(ap0&&!ph&&ap0.classList.contains('lnd2')),W=lw?Math.round(Math.max(1280,Math.min(1560,AW))):W0;
  if(app){let inn=null;for(const c of app.children)if(c.classList.contains('inner'))inn=c;
   if(!inn){inn=document.createElement('div');inn.className='inner';[...app.children].forEach(c=>{if(!c.classList.contains('bgc')&&!c.classList.contains('mdl'))inn.appendChild(c)});app.appendChild(inn)}
   app.style.width=AW+'px';inn.style.width=W+'px';inn.style.marginLeft=Math.max(0,(AW-W)/2)+'px';
   if(auto){app.style.height='';app.style.minHeight=(vh/k)+'px';inn.style.marginTop='0'}
   else{const AH=Math.max(800,vh/k);app.style.height=AH+'px';inn.style.height='800px';inn.style.marginTop=(AH-800)/2+'px'}}
- if(ap0&&!ph&&ap0.classList.contains('lnd2')){const hh=Math.max(800,Math.round(vh/k)),ho=(hh-800)/2,P=Math.min(.72*vh,920),s3=P/(752*k),cx=745,cy=435,r=s3/.87;
+ if(ap0&&!ph&&ap0.classList.contains('lnd2')){ap0.style.setProperty('--cw',(W-144)+'px');const hh=Math.max(800,Math.round(vh/k)),ho=Math.max(0,(hh-800)/2-60),P=Math.min(.72*vh,920),s3=P/(752*k),cy=435,r=s3/.87;
   const L=ap0.querySelector('.l2'),tb=app.querySelector('.nav2 [data-a="go:templates"]'),lr=ap0.querySelector('.l2r');
   const sv=(n,v)=>ap0.style.setProperty(n,v);
-  sv('--hh',hh+'px');sv('--ho',ho+'px');sv('--ps3',s3.toFixed(4));sv('--pl',(cx-180*s3).toFixed(1)+'px');sv('--pt',(cy-376*s3).toFixed(1)+'px');sv('--gr',r.toFixed(3));sv('--gl',(cx-260*r).toFixed(1)+'px');sv('--gt',(cy-320*r).toFixed(1)+'px');
-  if(tb&&lr&&L){const x=(tb.getBoundingClientRect().left-L.getBoundingClientRect().left)/k;lr.style.left=Math.round(x)+'px'}}
+  sv('--hh',hh+'px');sv('--ho',ho+'px');sv('--ab',Math.round(90+Math.max(0,hh-vh/k))+'px');
+  let wl=W-72-205;if(tb&&lr&&L){wl=Math.round((tb.getBoundingClientRect().left-L.getBoundingClientRect().left)/k);lr.style.left=wl+'px'}
+  const l2l=ap0.querySelector('.l2l'),tr=l2l?l2l.offsetLeft+l2l.offsetWidth:520,cx=Math.round((tr+wl)/2)+20;
+  sv('--ps3',s3.toFixed(4));sv('--pl',(cx-180*s3).toFixed(1)+'px');sv('--pt',(cy-376*s3).toFixed(1)+'px');sv('--gr',r.toFixed(3));sv('--gl',(cx-260*r).toFixed(1)+'px');sv('--gt',(cy-320*r).toFixed(1)+'px')}
  st.style.width=AW+'px';st.style.marginLeft='0';st.style.marginTop='0';st.style.transform=`scale(${k})`;
  {const mp=ap0&&ap0.querySelector('.mph');if(mp){const vhk=vh/k,top=(mp.getBoundingClientRect().top-ap0.getBoundingClientRect().top)/k,mb=ap0.querySelector('.mbar'),av=vhk-top-(mb?mb.offsetHeight-34:60)-8;mp.style.setProperty('--pk',Math.max(.42,Math.min(.82,(av-16)/752)).toFixed(3))}}
  galFit();$('wrap').style.height=Math.ceil(app?app.getBoundingClientRect().height:800*k)+'px'}
