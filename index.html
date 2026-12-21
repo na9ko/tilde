@@ -79,7 +79,7 @@ body{background:#14121A;font:400 13px/1.35 Inter,sans-serif;color:var(--ink)}
 .poster .pb{position:absolute;border-radius:50%;filter:blur(30px);animation:dr 8s ease-in-out infinite alternate}
 .poster .pt{position:absolute;left:50%;top:41%;transform:translate(-50%,-50%);font:700 76px/.9 'Space Grotesk';letter-spacing:-.04em;text-align:center;color:var(--ink);white-space:pre-wrap;width:max-content;max-width:94%;overflow-wrap:anywhere;word-break:break-word;cursor:move;touch-action:none}
 .poster .pi{position:absolute;translate:-50% -50%;cursor:grab;touch-action:none;container-type:inline-size}
-.poster .pii{position:absolute;inset:0;background-size:100% 100%;background-position:center;box-shadow:0 6px 24px rgba(24,22,28,.25)}
+.poster .pii{position:absolute;inset:0;background-size:100% 100%;background-position:center;box-shadow:0 6px 24px rgba(24,22,28,.25)}.poster .pii.al{box-shadow:none}
 .poster .pbd{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .poster .crw{position:absolute;translate:-50% -50%;z-index:20;pointer-events:none}
 .poster .cb{position:absolute;box-shadow:0 0 0 999px rgba(24,22,28,.58);cursor:move;touch-action:none;pointer-events:auto}
@@ -633,7 +633,7 @@ body.gl[data-t=E2] .app.lnd2m,[data-t=E2] .app.lnd2m{background:
 .lnd2m .fw2{font-size:17px}
 .mwr .fw2{transform:none!important;gap:0}.mwr .fw2 i{display:none}
 .mbar{position:sticky;bottom:0;z-index:30;display:flex;gap:10px;padding:34px 16px 16px;background:linear-gradient(rgba(34,24,60,0),rgba(34,24,60,.94) 52%)}
-.mbar .btn{flex:1;text-align:center;padding:17px 8px!important;font-size:15px!important;white-space:nowrap}.mbar .btn.p{flex:.72}
+.mbar{gap:8px}.mbar .btn{flex:1;text-align:center;padding:17px 4px!important;font-size:13px!important;white-space:nowrap}.mbar .btn.p{flex:.6}
 .gal2.mob{margin-top:0;padding:20px 16px 40px;--gk:.5;position:relative;z-index:2}
 .gal2.mob h2{font-size:46px}.gal2.mob .gs{font-size:14px;max-width:none}
 .gal2.mob .gg{grid-template-columns:1fr 1fr;gap:10px;margin-top:26px}
@@ -1039,7 +1039,34 @@ function ordList(){const tok=S.T.map(T=>'t'+T.id);if(S.hasImg&&S.img)tok.push('i
 const ordZ=k=>{const Z=S.ord||[],i=Z.indexOf(k);return 2+(i<0?0:Z.length-i)};
 const BPAL=['#18161C','#EFEDF2','#B9A4FF','#5B3FD9','#F3E27A'];
 const BCOL=()=>isHex(S.bci)?S.bci:BPAL[S.bci||0];
-function bdGeo(im){const W=1000,H=1000/im.r,sw=.5+Math.pow(im.bw??.4,3)*300,rad=(im.br||0)*.5*Math.min(W,H);return{W,H,sw,rad}}
+
+/* ---- silhouette borders for images with transparency ---- */
+const SIL={},SILC=2.5,SILP=144;let SILN=0;
+function silBuild(c,r){const W=1000,H=1000/r,mw=Math.ceil(W/SILC),mh=Math.ceil(H/SILC),m=document.createElement('canvas');m.width=mw;m.height=mh;const x=m.getContext('2d',{willReadFocus:0,willReadFrequently:true});x.drawImage(c,0,0,mw,mh);const d=x.getImageData(0,0,mw,mh).data;
+ const gw=mw+2*SILP,gh=mh+2*SILP,N=gw*gh,INF=1e12,f=new Float64Array(N);
+ for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){const a=i-SILP,b=j-SILP;f[j*gw+i]=(a>=0&&b>=0&&a<mw&&b<mh&&d[(b*mw+a)*4+3]>=128)?0:INF}
+ const edt=(g,n,get,set)=>{const v=new Int32Array(n),z=new Float64Array(n+1),q=new Float64Array(n);let k=0;v[0]=0;z[0]=-INF;z[1]=INF;for(let i=1;i<n;i++){let s;while(true){const p=v[k];s=((get(i)+i*i)-(get(p)+p*p))/(2*i-2*p);if(s<=z[k]&&k>0)k--;else break}if(s<=z[k]){k=0;v[0]=i;z[0]=-INF;z[1]=INF}else{k++;v[k]=i;z[k]=s;z[k+1]=INF}}k=0;for(let i=0;i<n;i++){while(z[k+1]<i)k++;const p=v[k];set(i,(i-p)*(i-p)+get(p))}};
+ const col=new Float64Array(gh),tmp=new Float64Array(gh);
+ for(let i=0;i<gw;i++){for(let j=0;j<gh;j++)col[j]=f[j*gw+i];edt(null,gh,j=>col[j],(j,v)=>{tmp[j]=v});for(let j=0;j<gh;j++)f[j*gw+i]=tmp[j]}
+ const row=new Float64Array(gw),rt=new Float64Array(gw);
+ for(let j=0;j<gh;j++){for(let i=0;i<gw;i++)row[i]=f[j*gw+i];edt(null,gw,i=>row[i],(i,v)=>{rt[i]=v});for(let i=0;i<gw;i++)f[j*gw+i]=Math.sqrt(Math.min(rt[i],INF))*SILC}
+ return{f,gw,gh,W,H,cache:{}}}
+function silAt(S0,x,y){const gx=x/SILC+SILP,gy=y/SILC+SILP,i=Math.max(0,Math.min(S0.gw-2,Math.floor(gx))),j=Math.max(0,Math.min(S0.gh-2,Math.floor(gy))),a=gx-i,b=gy-j,f=S0.f,w=S0.gw;return(f[j*w+i]*(1-a)+f[j*w+i+1]*a)*(1-b)+(f[(j+1)*w+i]*(1-a)+f[(j+1)*w+i+1]*a)*b}
+function silLoops(S0,e){const key=Math.round(e*2)/2;if(S0.cache[key])return S0.cache[key];const{f,gw,gh}=S0,lv=key,segs=new Map(),add=(a,b)=>{(segs.get(a)||segs.set(a,[]).get(a)).push(b);(segs.get(b)||segs.set(b,[]).get(b)).push(a)};
+ const pos=new Map();
+ const ptOf=(id)=>{let q=pos.get(id);if(q)return q;const hz=!(id&1),k=id>>1,i=k%gw,j=(k/gw)|0,i2=hz?i+1:i,j2=hz?j:j+1,v1=f[j*gw+i]-lv,v2=f[j2*gw+i2]-lv,t=v1/(v1-v2);q=[((i+(i2-i)*t)-SILP)*SILC,((j+(j2-j)*t)-SILP)*SILC];pos.set(id,q);return q};
+ for(let j=0;j<gh-1;j++)for(let i=0;i<gw-1;i++){const a=f[j*gw+i]>lv?1:0,b=f[j*gw+i+1]>lv?1:0,c=f[(j+1)*gw+i+1]>lv?1:0,d=f[(j+1)*gw+i]>lv?1:0,m=a|b<<1|c<<2|d<<3;if(m===0||m===15)continue;
+  const T=(j*gw+i)*2,R=(j*gw+i+1)*2+1,B=((j+1)*gw+i)*2,L=(j*gw+i)*2+1;
+  switch(m){case 1:case 14:add(T,L);break;case 2:case 13:add(T,R);break;case 3:case 12:add(L,R);break;case 4:case 11:add(R,B);break;case 6:case 9:add(T,B);break;case 7:case 8:add(L,B);break;case 5:add(T,R);add(L,B);break;case 10:add(T,L);add(R,B);break}}
+ const used=new Set(),loops=[];
+ for(const st of segs.keys()){if(used.has(st))continue;const L=[];let prev=-1,cur=st,guard=0;while(guard++<400000){used.add(cur);L.push(ptOf(cur));const nb=segs.get(cur);let nx=nb[0]===prev?nb[1]:nb[0];if(nb.length===1)nx=nb[0];if(nx===undefined||nx===st)break;if(used.has(nx)&&nx!==st)break;prev=cur;cur=nx}if(L.length>=4)loops.push(L)}
+ const dp=(P,tol)=>{const n=P.length;if(n<8)return P;const keep=new Uint8Array(n);keep[0]=keep[n-1]=1;const stk=[[0,n-1]];while(stk.length){const[a,b]=stk.pop();let md=0,mi=-1;const ax=P[a][0],ay=P[a][1],bx=P[b][0],by=P[b][1],dx=bx-ax,dy=by-ay,l=Math.hypot(dx,dy)||1;for(let i=a+1;i<b;i++){const dd=Math.abs((P[i][0]-ax)*dy-(P[i][1]-ay)*dx)/l;if(dd>md){md=dd;mi=i}}if(md>tol&&mi>0){keep[mi]=1;stk.push([a,mi],[mi,b])}}return P.filter((_,i)=>keep[i])};
+ const out=loops.map(L=>dp(L,.7)).filter(L=>L.length>=3);S0.cache[key]=out;return out}
+const silD=loops=>loops.map(L=>'M'+L.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'Z').join('');
+const silLen=loops=>loops.reduce((t,L)=>t+L.reduce((q,p,i)=>q+Math.hypot(p[0]-L[(i+1)%L.length][0],p[1]-L[(i+1)%L.length][1]),0),0);
+function silShape(g,e){const S0=SIL[g.sil],L=silLoops(S0,Math.max(.25,e));return{d:silD(L),per:silLen(L),loops:L,S0}}
+function silRing(loops,S0,N){const out=[];loops.forEach(L=>{const n=L.length,cum=[0];for(let i=0;i<n;i++)cum.push(cum[i]+Math.hypot(L[(i+1)%n][0]-L[i][0],L[(i+1)%n][1]-L[i][1]));const tot=cum[n]||1,k=Math.max(3,Math.round(N*tot/loops.reduce((t,q)=>t+q.reduce((a,p,i)=>a+Math.hypot(p[0]-q[(i+1)%q.length][0],p[1]-q[(i+1)%q.length][1]),0),0)));let seg=0;const R=[];for(let s=0;s<k;s++){const u=s/k*tot;while(seg<n-1&&cum[seg+1]<u)seg++;const a=L[seg],b=L[(seg+1)%n],l=cum[seg+1]-cum[seg]||1,t=(u-cum[seg])/l,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t;let nx=(b[1]-a[1])/l,ny=-(b[0]-a[0])/l;const d0=silAt(S0,x+nx*3,y+ny*3),d1=silAt(S0,x-nx*3,y-ny*3);if(d1>d0){nx=-nx;ny=-ny}R.push([x,y,nx,ny])}out.push(R)});return out}
+function bdGeo(im){const W=1000,H=1000/im.r,sw=.5+Math.pow(im.bw??.4,3)*300,rad=(im.br||0)*.5*Math.min(W,H);return{W,H,sw,rad,sil:(im.al&&im.sid&&SIL[im.sid])?im.sid:null}}
 function bdPts(g,seed){const{W,H,sw,rad}=g,o=-(sw/2+1),x0=o,y0=o,x1=W-o,y1=H-o,R=Math.max(0,Math.min(rad-o,(x1-x0)/2,(y1-y0)/2)),P=[];let q=seed;const rn=()=>{q=(q*16807)%2147483647;return q/2147483647-.5},A=3+Math.min(sw,40)*.3;
  const line=(ax,ay,bx,by)=>{const n=Math.max(1,Math.round(Math.hypot(bx-ax,by-ay)/70));for(let i=0;i<n;i++){const t=i/n;P.push([ax+(bx-ax)*t,ay+(by-ay)*t])}};
  const arc=(cx,cy,a0)=>{if(R<1){P.push([cx,cy]);return}for(let i=0;i<=2;i++){const a=a0+i*Math.PI/4;P.push([cx+Math.cos(a)*R,cy+Math.sin(a)*R])}};
@@ -1049,6 +1076,7 @@ function bdPath(P){const n=P.length,m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];let d
 const BDN=['Solid','Ants','Drawn','Double','Dots','Neon','Corners','Tape','Wave'];
 const bdLum=h=>{const m=/^#?([0-9a-f]{6})/i.exec(h);if(!m)return .5;const v=parseInt(m[1],16);return(((v>>16)&255)*.299+((v>>8)&255)*.587+(v&255)*.114)/255};
 const bdMixW=(h,t)=>{const m=/^#?([0-9a-f]{6})/i.exec(h);if(!m)return '#fff';const v=parseInt(m[1],16),f=k=>Math.round(k+(255-k)*t).toString(16).padStart(2,'0');return '#'+f((v>>16)&255)+f((v>>8)&255)+f(v&255)};
+function bdShape(g,e){return g.sil?silShape(g,e):bdRect(g,e)}
 function bdRect(g,e){const{W,H,rad}=g,x=-e,y=-e,w=W+2*e,h=H+2*e,r=Math.max(0,Math.min(rad>0?rad+e:0,w/2,h/2));
  const d=r>0?`M${x+r} ${y}H${x+w-r}A${r} ${r} 0 0 1 ${x+w} ${y+r}V${y+h-r}A${r} ${r} 0 0 1 ${x+w-r} ${y+h}H${x+r}A${r} ${r} 0 0 1 ${x} ${y+h-r}V${y+r}A${r} ${r} 0 0 1 ${x+r} ${y}Z`:`M${x} ${y}H${x+w}V${y+h}H${x}Z`;
  return{d,per:2*(w+h)-(8-2*Math.PI)*r,x,y,w,h,r}}
@@ -1056,23 +1084,32 @@ function bdRing(R,n){const{x,y,w,h,r}=R,q=Math.PI/2,seg=[{l:w-2*r,p:[x+r,y],d:[1
  for(let i=0;i<n;i++){let s=i/n*per,k=0;while(k<7&&s>seg[k].l){s-=seg[k].l;k++}const o=seg[k];if(o.p)out.push([o.p[0]+o.d[0]*s,o.p[1]+o.d[1]*s,o.nn[0],o.nn[1]]);else{const an=o.a+(o.l?s/o.l*q:0);out.push([o.c[0]+Math.cos(an)*r,o.c[1]+Math.sin(an)*r,Math.cos(an),Math.sin(an)])}}return out}
 function bdOps(g,bs,u,c){const sw=g.sw,n=Math.max(1,Math.round(LOOP)),m=u*n,TAU=Math.PI*2,sn=Math.sin(TAU*m);
  const O=(d,w,o)=>Object.assign({d,w,col:c,a:1,cap:'butt',dash:null,off:0},o);
- if(bs===1)return[O(bdRect(g,sw/2).d,sw)];
- if(bs===2){const R=bdRect(g,sw/2);return[O(R.d,sw,{dash:[sw*2.4,sw*1.6],off:-m*sw*4})]}
+
+ if(g.sil&&(bs===1||bs===2||bs===6||bs===7||bs===8)){const e0=silShape(g,.3),clip='M-20000 -20000H20000V20000H-20000Z'+e0.d,B=(w,o)=>O(e0.d,w,Object.assign({clip},o||{}));
+  if(bs===1||bs===7)return[B(sw*2)];
+  if(bs===2)return[B(sw*2,{dash:[sw*2.4,sw*1.6],off:-m*sw*4})];
+  if(bs===8){const c2=bdLum(c)<.5?'#EFEDF2':'#18161C';return[B(sw*2,{col:c2}),B(sw*2,{dash:[sw*1.4,sw*1.4],off:-m*sw*2.8})]}
+  if(bs===6){const pu=.75+.25*sn,R=silShape(g,sw*.5);return[O(R.d,sw*1.7,{a:.22*pu,cap:'round',clip}),O(R.d,sw*1.15,{a:.34*pu,cap:'round',clip}),O(R.d,sw*.78,{a:.55*pu,cap:'round',clip}),O(R.d,Math.max(1.5,sw*.32),{col:bdMixW(c,.7),clip})]}}
+ if(bs===1)return[O(bdShape(g,sw/2).d,sw)];
+ if(bs===2){const R=bdShape(g,sw/2);return[O(R.d,sw,{dash:[sw*2.4,sw*1.6],off:-m*sw*4})]}
+ if(bs===3&&g.sil){const nf=Math.max(3,Math.round(LOOP*2)*3),f=Math.floor(u*nf)%3,sd=[[7,91],[19,53],[31,77]][f],J=(L,seed,A)=>{let q=seed;const rn=()=>{q=(q*16807)%2147483647;return q/2147483647-.5};return L.map(p=>[p[0]+rn()*A,p[1]+rn()*A])},sh=bdShape(g,sw/2),A=3+Math.min(sw,40)*.3,mk=(seed,A2)=>sh.loops.map((L,i)=>{const R=J(L.filter((_,k)=>k%3===0),seed+i*13,A2*2);return bdPath(R)}).join('');return[O(mk(sd[0],A),sw,{join:'round'}),O(mk(sd[1],A),Math.max(1.5,sw*.45),{a:.8,join:'round'})]}
  if(bs===3){const nf=Math.max(3,Math.round(LOOP*2)*3),f=Math.floor(u*nf)%3,sd=[[7,91],[19,53],[31,77]][f];return[O(bdPath(bdPts(g,sd[0])),sw,{join:'round'}),O(bdPath(bdPts(g,sd[1])),Math.max(1.5,sw*.45),{a:.8,join:'round'})]}
- if(bs===4)return[O(bdRect(g,sw*.15).d,sw*.3),O(bdRect(g,sw*(.78+.1*sn)).d,sw*.3)];
- if(bs===5){const R=bdRect(g,sw/2),p=.01+sw*1.8;return[O(R.d,sw*.85,{cap:'round',dash:[.01,sw*1.8],off:m*p})]}
- if(bs===6){const R=bdRect(g,sw*.5),pu=.75+.25*sn;return[O(R.d,sw*1.7,{a:.22*pu,cap:'round'}),O(R.d,sw*1.15,{a:.34*pu,cap:'round'}),O(R.d,sw*.78,{a:.55*pu,cap:'round'}),O(R.d,Math.max(1.5,sw*.32),{col:bdMixW(c,.7)})]}
+ if(bs===4)return[O(bdShape(g,sw*.15).d,sw*.3),O(bdShape(g,sw*(.78+.1*sn)).d,sw*.3)];
+ if(bs===5){const R=bdShape(g,sw/2),p=.01+sw*1.8;return[O(R.d,sw*.85,{cap:'round',dash:[.01,sw*1.8],off:m*p})]}
+ if(bs===6){const R=bdShape(g,sw*.5),pu=.75+.25*sn;return[O(R.d,sw*1.7,{a:.22*pu,cap:'round'}),O(R.d,sw*1.15,{a:.34*pu,cap:'round'}),O(R.d,sw*.78,{a:.55*pu,cap:'round'}),O(R.d,Math.max(1.5,sw*.32),{col:bdMixW(c,.7)})]}
+ if(bs===7&&g.sil)return[O(bdShape(g,sw/2).d,sw)];
  if(bs===7){const e=sw*(.7+.5*(.5+.5*sn)),Lc=Math.min(g.W,g.H)*.16,x0=-e,y0=-e,x1=g.W+e,y1=g.H+e;return[O(`M${x0} ${y0+Lc}V${y0}H${x0+Lc}M${x1-Lc} ${y0}H${x1}V${y0+Lc}M${x1} ${y1-Lc}V${y1}H${x1-Lc}M${x0+Lc} ${y1}H${x0}V${y1-Lc}`,Math.max(1.5,sw*.5),{cap:'square',join:'miter'})]}
- if(bs===8){const R=bdRect(g,sw/2),c2=bdLum(c)<.5?'#EFEDF2':'#18161C';return[O(R.d,sw,{col:c2}),O(R.d,sw,{dash:[sw*1.4,sw*1.4],off:-m*sw*2.8})]}
- if(bs===9){const R=bdRect(g,sw*.8),k=Math.max(6,Math.round(R.per/(sw*5.5))),N=k*14,P=bdRing(R,N),A=sw*.55;let d='';P.forEach((q,i)=>{const o=A*Math.sin(TAU*(k*i/N-m)),X=q[0]+q[2]*o,Y=q[1]+q[3]*o;d+=(i?'L':'M')+X.toFixed(1)+' '+Y.toFixed(1)});return[O(d+'Z',Math.max(1.5,sw*.45),{join:'round',cap:'round'})]}
+ if(bs===8){const R=bdShape(g,sw/2),c2=bdLum(c)<.5?'#EFEDF2':'#18161C';return[O(R.d,sw,{col:c2}),O(R.d,sw,{dash:[sw*1.4,sw*1.4],off:-m*sw*2.8})]}
+ if(bs===9&&g.sil){const sh=bdShape(g,sw*.8),A=sw*.55,rings=silRing(sh.loops,sh.S0,Math.max(60,Math.round(sh.per/(sw*5.5))*14));let d='';rings.forEach(P=>{const N=P.length,k=Math.max(3,Math.round(N/14));P.forEach((q,i)=>{const o=A*Math.sin(TAU*(k*i/N-m)),X=q[0]+q[2]*o,Y=q[1]+q[3]*o;d+=(i?'L':'M')+X.toFixed(1)+' '+Y.toFixed(1)});d+='Z'});return[O(d,Math.max(1.5,sw*.45),{join:'round',cap:'round'})]}
+ if(bs===9){const R=bdShape(g,sw*.8),k=Math.max(6,Math.round(R.per/(sw*5.5))),N=k*14,P=bdRing(R,N),A=sw*.55;let d='';P.forEach((q,i)=>{const o=A*Math.sin(TAU*(k*i/N-m)),X=q[0]+q[2]*o,Y=q[1]+q[3]*o;d+=(i?'L':'M')+X.toFixed(1)+' '+Y.toFixed(1)});return[O(d+'Z',Math.max(1.5,sw*.45),{join:'round',cap:'round'})]}
  return[]}
-const bdPaths=ops=>ops.map(o=>`<path d="${o.d}" fill="none" stroke="${o.col}" stroke-width="${o.w.toFixed(2)}"${o.dash?` stroke-dasharray="${o.dash.map(v=>v.toFixed(2)).join(' ')}" stroke-dashoffset="${o.off.toFixed(2)}"`:''} stroke-linecap="${o.cap}" stroke-linejoin="${o.join||'round'}"${o.a<1?` opacity="${o.a.toFixed(3)}"`:''}/>`).join('');
+const bdPaths=ops=>{let cl=null,h='';return ops.map(o=>{let pre='';if(o.clip&&o.clip!==cl){cl=o.clip;pre=`<clipPath id="bdclip"><path clip-rule="evenodd" d="${o.clip}"/></clipPath>`}return pre+`<path d="${o.d}" fill="none" stroke="${o.col}" stroke-width="${o.w.toFixed(2)}"${o.dash?` stroke-dasharray="${o.dash.map(v=>v.toFixed(2)).join(' ')}" stroke-dashoffset="${o.off.toFixed(2)}"`:''} stroke-linecap="${o.cap}" stroke-linejoin="${o.join||'round'}"${o.a<1?` opacity="${o.a.toFixed(3)}"`:''}${o.clip?' clip-path="url(#bdclip)"':''}/>`}).join('')};
 const bdU=()=>(((S.ph%LOOP)+LOOP)%LOOP)/LOOP;
 function imgBorder(im){const bs=im.bs|0;if(!bs)return '';const g=bdGeo(im);return `<svg class="pbd" viewBox="0 0 ${g.W} ${g.H.toFixed(1)}" preserveAspectRatio="none">${bdPaths(bdOps(g,bs,bdU(),BCOL()))}</svg>`}
 function bdTick(){const el=document.querySelector('.poster .pbd');if(!el||!S.img||S.crop)return;const bs=S.img.bs|0;if(bs<2)return;el.innerHTML=bdPaths(bdOps(bdGeo(S.img),bs,bdU(),BCOL()))}
 const RHH=['nw','ne','sw','se'].map(h=>`<i class="rh" data-rh="${h}"></i>`).join('');
 const imgRad=im=>(im.br||0)*50*Math.min(1,1/im.r);
-function imgInner(im,sel,crop){const vv=im.kind==='video';return `<div class="pii ${sel&&!crop?'sel-o':''}" style="${vv?'':`background-image:url(${im.url});`}${crop?'':`border-radius:${imgRad(im).toFixed(2)}cqw;rotate:${im.rot||0}deg;scale:${im.fx?-1:1} ${im.fy?-1:1}`}">${vv?'<div class="pvw"></div>':''}${crop?'':imgBorder(im)}${sel&&!crop?RHH:''}</div>`}
+function imgInner(im,sel,crop){const vv=im.kind==='video';return `<div class="pii ${im.al?'al ':''}${sel&&!crop?'sel-o':''}" style="${vv?'':`background-image:url(${im.url});`}${crop?'':`border-radius:${imgRad(im).toFixed(2)}cqw;rotate:${im.rot||0}deg;scale:${im.fx?-1:1} ${im.fy?-1:1}`}">${vv?'<div class="pvw"></div>':''}${crop?'':imgBorder(im)}${sel&&!crop?RHH:''}</div>`}
 function applyImg(){const el=document.querySelector('.poster .pi .pii'),im=S.img;if(!el||!im||S.crop)return;el.style.borderRadius=imgRad(im).toFixed(2)+'cqw';el.style.rotate=(im.rot||0)+'deg';el.style.scale=(im.fx?-1:1)+' '+(im.fy?-1:1);const o=el.querySelector('.pbd');if(o)o.remove();el.insertAdjacentHTML('afterbegin',imgBorder(im))}
 const CRA={f:0,s:1,p:4/5,t:9/16};
 function cropFit(){const a=CRA[S.cropA],r=S.img.r;if(!a){S.crop={x:.06,y:.06,w:.88,h:.88};return}let w=1,h=r/a;if(h>1){h=1;w=a/r}w*=.88;h*=.88;S.crop={x:(1-w)/2,y:(1-h)/2,w,h}}
@@ -1273,17 +1310,17 @@ function lpShuffle(){lbShuffle()}
 const floaters=()=>{const L=FL,sz=44;return `<div class="floats">${L.filter(x=>x[0]!=='more').map(([k,l,x,y,r,d])=>`<a class="fw go ${S.fx===k?'act':''}" data-a="fx:${k}" style="--wc2:${WC[k]};left:${x}px;top:${y}px;--r:${r}deg;animation-delay:-${d}s;font-size:${sz}px">${l}</a>`).join('')}${L.filter(x=>x[0]==='more').map(([k,l,x,y,r,d])=>`<span class="fw more2" style="left:${x}px;top:${y}px;--r:${r}deg;animation-delay:-${d}s">&amp; many more.</span>`).join('')}</div>`};
 const GAL=[
   {n:'Concert poster',sz:'s916',lab:'9:16',io:'type',fx:'Drop and slide in · Glitch',live:1,bg:{set:1,base:6,pat:0,tex:2,seed:1.6,bm:'Sway',amt:.75,popa:.84,p2:.47,ta:.31,bx:.37,by:.7},L:[['ONE NIGHT ONLY · SOFIA','Space Mono',4.3,'#F3E27A',13,'',400],['NEON\nTIDE','Anton',39,'#EFEDF2',41,'glitch',400],['SAT 27.12\nDOORS 22:00\nLIVE 00:30','Bebas Neue',11.5,'#EFEDF2',71,'',400],['FREE ENTRY BEFORE 23:00','Space Mono',4,'#F3E27A',91,'',400]]},
- {n:'Single release',sz:'s916',lab:'9:16',io:'wipe',fx:'Blur in/out · Glitch · Flowing background',bg:{set:7,base:0,pat:8,popa:.3,tex:4,seed:11.55,bm:'Flow',amt:.7},L:[['NEW EP · OUT FRIDAY','Space Mono',4.2,'#FFE3F1',8,'',400,'left'],['halo\nstatic','Bricolage Grotesque',29,'#FFE3F1',70,'orbit',800,'left'],['streaming everywhere','Space Mono',3.9,'#FF8FCB',92,'',400,'left']]},
+ {n:'Single release',sz:'s916',lab:'9:16',io:'wipe',fx:'Blur in/out · Glitch',bg:{set:7,base:0,pat:8,popa:.3,tex:4,seed:11.55,bm:'Flow',amt:.7},L:[['NEW EP · OUT FRIDAY','Space Mono',4.2,'#FFE3F1',8,'',400,'left'],['halo\nstatic','Bricolage Grotesque',29,'#FFE3F1',70,'orbit',800,'left'],['streaming everywhere','Space Mono',3.9,'#FF8FCB',92,'',400,'left']]},
  {n:'Fintech promo',sz:'s45',lab:'4:5',io:'rise',fx:'Grow in/out · Breathe',bg:{set:0,base:7,pat:0,popa:1,tex:1,seed:15.4,bm:'Flow',amt:.7},L:[['NEW · SAVINGS POTS','Space Mono',4.2,'#18161C',10,'',400],['SAVE\nSMARTER.','Anton',22,'#18161C',39,'slide',400],['Small change.\nBig goals.','Space Grotesk',7.6,'#5B3FD9',70,'',700],['OPEN IN 2 MINUTES →','Space Mono',4.2,'#18161C',90,'',400]]},
  {n:'Headphones drop',sz:'s916',lab:'9:16',io:'spin',fx:'Spin in · Glitch',live:1,bg:{set:5,base:4,pat:5,popa:.3,tex:8,seed:6.2,bm:'Sway',amt:.6},L:[['NEW DROP · AUDIO','Space Mono',4.4,'#F3E27A',6,'',400,'left'],['LOUD','Anton',34,'#F3E27A',22,'',400,'left'],['DROP','Anton',34,'#EFEDF2',39.5,'glitch',400,'right'],['€129','Bebas Neue',12,'#F3E27A',92,'',400,'right']]},
  {n:'Quote card',sz:'s11',lab:'1:1',io:'blur',fx:'Type in/out · Wave',bg:{set:3,base:1,pat:0,popa:1,tex:2,seed:2.3,bm:'Drift',amt:.3},L:[['“','Instrument Serif',30,'#5B3FD9',23,'',400],['Make it\nlook easy.','Instrument Serif',17,'#18161C',42,'wave',400],['”','Instrument Serif',30,'#5B3FD9',82,'',400],['— anyone, probably','Space Mono',4,'#18161C',94,'',400]]},
- {n:'Just listed',sz:'s45',lab:'4:5',io:'fade',fx:'Staggered fade in/out · Slow push-in',bg:{set:3,base:0,pat:0,tex:2,seed:7.7,bm:'Drift',amt:.15},L:[['JUST LISTED','Space Mono',4,'#5B3FD9',58.5,'',400,'left'],['Lakeside\nApartment','Instrument Serif',12.5,'#18161C',71.5,'',400,'left'],['€245,000 · 82 m² · 3 rooms','Space Grotesk',4.4,'#18161C',87,'',700,'left']]}
+ {n:'Just listed',sz:'s45',lab:'4:5',io:'fade',fx:'Fade in/out · Slow zoom out',bg:{set:3,base:0,pat:0,tex:2,seed:7.7,bm:'Drift',amt:.15},L:[['JUST LISTED','Space Mono',4,'#5B3FD9',58.5,'',400,'left'],['Lakeside\nApartment','Instrument Serif',12.5,'#18161C',71.5,'',400,'left'],['€245,000 · 82 m² · 3 rooms','Space Grotesk',4.4,'#18161C',87,'',700,'left']]}
 ];
 const GALI={},GSZ={s916:[314,558],s45:[447,558],s11:[465,465]};
 const galSt=g=>lbSt({bgp:{...DEF,...g.bg,rev:0,pcol:0,pbl:0},v:{}},0);
 function galBG(i){if(GALI[i])return GALI[i];const g=GAL[i],W=g.sz==='s916'?440:g.sz==='s45'?620:640,H=g.sz==='s916'?780:g.sz==='s45'?780:640;let url='';try{if(!window.__TR)window.__TR=new Renderer(document.createElement('canvas'));const R=window.__TR;if(R.ok){R.draw({...DEF,...g.bg,rev:0,pcol:0,pbl:0},.35,W,H);url=R.cv.toDataURL('image/jpeg',.86)}}catch(e){}return GALI[i]=url}
 function galTxt(t,dr){let n=0,wi=0;return t.split('\n').map((l,li)=>`<div style="--l:${li};--dir:${(li+dr)%2?1:-1}">${l.split(' ').map(w=>`<span class="wd" style="--w:${wi++}">${[...w].map(c=>`<span style="--i:${n++}">${c}</span>`).join('')}</span>`).join(' ')}</div>`).join('')}
-function galHTML(m){return `<div class="gal2${m?' mob':''}"><div class="gk">Gallery</div><h2>Made in Tilde.</h2><div class="gs">Every poster below was built in the app and exported as a looping video.</div><div class="gg">${GAL.map((g,i)=>{return `<div class="gt"><div class="gz"><div class="gp ${g.sz}" style="background:#14161a"><video class="gvid" muted loop playsinline preload="metadata" poster="gallery/g${i+1}.jpg" src="gallery/g${i+1}.mp4" aria-label="${g.n} poster, looping video"></video></div></div><div class="gc"><b>${g.n}</b><span>${g.lab} · ${g.fx}</span></div></div>`}).join('')}</div><div class="gcta"><h3>Your turn.</h3><div class="row g12"><span class="btn p go xl" data-a="go:editor">Start</span><span class="btn q go xl" style="padding:20px 28px!important" data-a="go:templates">Start from template</span></div></div></div>`}
+function galHTML(m){return `<div class="gal2${m?' mob':''}"><div class="gk">Gallery</div><h2>Made in Tilde.</h2><div class="gs">Every poster below was built in the app and exported as a looping video.</div><div class="gg">${GAL.map((g,i)=>{return `<div class="gt"><div class="gz"><div class="gp ${g.sz}" style="background:#14161a"><video class="gvid" muted loop playsinline preload="metadata" poster="gallery/g${i+1}.jpg" src="gallery/g${i+1}.mp4" aria-label="${g.n} poster, looping video"></video></div></div><div class="gc"><b>${g.n}</b><span>${g.lab} · ${g.fx}</span></div></div>`}).join('')}</div><div class="gcta"><h3>Your turn.</h3><div class="row g12"><span class="btn p go xl" data-a="go:editor">Start</span><span class="btn q go xl" style="padding:20px 28px!important" data-a="go:templates">Start from template</span><span class="btn q go xl" style="padding:20px 28px!important" data-a="go:how">How it works</span></div></div></div>`}
 let GLL=0;
 function galLoop(ts){requestAnimationFrame(galLoop);if(S.scr!=='landing'||ts-GLL<33)return;GLL=ts;const cs=document.querySelectorAll('canvas.gcv');if(!cs.length)return;if(!window.__GR)window.__GR=new Renderer(document.createElement('canvas'));const R=window.__GR;if(!R.ok)return;cs.forEach(c=>{if(!c._v)return;const i=+c.dataset.g,[st,ph]=galSt0(GAL[i],((ts/(GAL[i].per||9000))+i*.17)%1),W=c.width,H=c.height;R.draw(st,ph,W,H);const x=c._x||(c._x=c.getContext('2d'));x.drawImage(R.cv,0,0,W,H)})}
 const galSt0=(g,p)=>lbSt({bgp:{...DEF,...g.bg,rev:0,pcol:0,pbl:0},v:{}},p);
@@ -1328,7 +1365,7 @@ const mockOld=`<div class="phone2"><i class="sb a"></i><i class="sb b"></i><i cl
  const mock=`<div class="phw"><div class="phglow"></div>${ph3h}</div>`;
  if(mv){
   const mwd=LMW.map(wd).join(''),note='<div class="mdesc">Turn words, photos and video into animated type posters. Make stories, covers and promos, then export as video, image or still.</div><div class="mnote">Free &middot; runs in your browser &middot; no sign-up</div>',
-  bar='<div class="mbar"><span class="btn p go" data-a="go:editor">Start</span><span class="btn q go" data-a="go:templates">Start from template</span></div>',
+  bar='<div class="mbar"><span class="btn p go" data-a="go:editor">Start</span><span class="btn q go" data-a="go:templates">Start from template</span><span class="btn q go" data-a="go:how">How it works</span></div>',
   hd='<h1 class="hdm"><span class="ol">Make</span><span class="fl">waves.</span></h1>',
   cur=(LMW.find(a=>a[0]===S.fx)||['','wave'])[1].toLowerCase();
   const hero=`<div class="mh">${hd}</div>${note}<div class="mph"><div class="phglow"></div>${ph3h}</div>`;
@@ -1664,7 +1701,7 @@ function xText(ctx,o,t,k,pw){const T=o.T,Z=xPose(o.L,t,1);Z.alpha=Z.P.o*Z.M.o;if
  ctx.restore()}
 function xImg(ctx,g,t,k){const Z=xPose(g.L,t,0);Z.alpha=(Z.P.tw!==undefined?Z.P.tw:Z.P.o)*g.L.op*Z.M.o;if(Z.alpha<=0)return;ctx.save();xBase(ctx,Z,k,g.x,g.y);const I=g.I;ctx.translate(g.x,g.y);ctx.rotate((I.rot||0)*Math.PI/180);ctx.scale(I.fx?-1:1,I.fy?-1:1);const rad=(I.br||0)*.5*Math.min(g.w,g.h);
  ctx.save();ctx.beginPath();if(ctx.roundRect)ctx.roundRect(-g.w/2,-g.h/2,g.w,g.h,rad);else ctx.rect(-g.w/2,-g.h/2,g.w,g.h);ctx.clip();{const zz=dollyZ(g.L,t),zw=g.w*zz,zh=g.h*zz,c=I.kind==='video'&&I.cr;if(c){const vw=g.im.videoWidth,vh=g.im.videoHeight;ctx.drawImage(g.im,c.x*vw,c.y*vh,c.w*vw,c.h*vh,-zw/2,-zh/2,zw,zh)}else ctx.drawImage(g.im,-zw/2,-zh/2,zw,zh)}ctx.restore();
- if(I.bs){const q=bdGeo(I),u=g.w/1000;ctx.translate(-g.w/2,-g.h/2);ctx.scale(u,u);bdOps(q,I.bs|0,(((t%LOOP)+LOOP)%LOOP)/LOOP,g.col).forEach(o=>{ctx.save();ctx.globalAlpha*=o.a;ctx.strokeStyle=o.col;ctx.lineWidth=o.w;ctx.lineCap=o.cap||'butt';ctx.lineJoin=o.join||'round';ctx.setLineDash(o.dash||[]);ctx.lineDashOffset=o.off||0;ctx.stroke(new Path2D(o.d));ctx.restore()})}
+ if(I.bs){const q=bdGeo(I),u=g.w/1000;ctx.translate(-g.w/2,-g.h/2);ctx.scale(u,u);bdOps(q,I.bs|0,(((t%LOOP)+LOOP)%LOOP)/LOOP,g.col).forEach(o=>{ctx.save();if(o.clip)ctx.clip(new Path2D(o.clip),'evenodd');ctx.globalAlpha*=o.a;ctx.strokeStyle=o.col;ctx.lineWidth=o.w;ctx.lineCap=o.cap||'butt';ctx.lineJoin=o.join||'round';ctx.setLineDash(o.dash||[]);ctx.lineDashOffset=o.off||0;ctx.stroke(new Path2D(o.d));ctx.restore()})}
  ctx.restore()}
 function xFrame(ctx,R,sc,t){const{W,H,k}=sc;let ph=bgPh(t);if(S.bgp.rev)ph=1-ph;const st={...S.bgp,...S.v},bm=S.bgp.bm||'Flow',kk=1.5*(st.amt||0),w=Math.PI*2*ph,cl=v=>Math.max(0,Math.min(1,v));
  ph=bgMo(st,bm,ph,kk)
@@ -1786,7 +1823,7 @@ async function xVidPrep(){const b=VBL[S.img.vid];if(!b)return null;const v=docum
 function slotImg(r){const sp=S.slot;if(!sp)return null;const PW=SHP[S.shape][2],PH=SHP[S.shape][3];if(sp.full)return{x:50,y:50,w:Math.round(Math.max(100,100*PH*r/PW)*10)/10};const h=sp.w/100*PW/r/PH*100;return{x:sp.x??50,y:sp.top!=null?+(sp.top+h/2).toFixed(1):sp.cy,w:sp.w}}
 function setImg(f){if(!f||!/^image\//.test(f.type))return;if(S.T.length+(S.hasImg?1:0)+(S.hasImg?0:1)+1>10)return;
  const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const m=1600,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
-  const r=c.width/c.height,sp=slotImg(r);S.img={url:/png|webp|gif/.test(f.type)?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.9),r,x:sp?sp.x:50,y:sp?sp.y:50,w:sp?sp.w:(r>=1?60:Math.round(60*r))};S.hasImg=1;if(sp)S.ord=ordList().filter(k=>k!=='img').concat('img');S.sel='image';S.tab='crop';S.scr='editor';S.am=0;render();commit()};im.onerror=()=>URL.revokeObjectURL(u);im.src=u}
+  const r=c.width/c.height,sp=slotImg(r);let al=0,sid='';if(/png|webp|gif/.test(f.type)){try{const t=document.createElement('canvas'),tw=Math.min(256,c.width),th=Math.max(1,Math.round(tw/r));t.width=tw;t.height=th;const tx=t.getContext('2d',{willReadFrequently:true});tx.drawImage(c,0,0,tw,th);const dd=tx.getImageData(0,0,tw,th).data;let n=0;for(let i=3;i<dd.length;i+=4)if(dd[i]<200)n++;if(n>tw*th*.002){sid='s'+(++SILN);SIL[sid]=silBuild(c,r);al=1}}catch(e){}}S.img={al,sid,url:/png|webp|gif/.test(f.type)?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.9),r,x:sp?sp.x:50,y:sp?sp.y:50,w:sp?sp.w:(r>=1?60:Math.round(60*r))};S.hasImg=1;if(sp)S.ord=ordList().filter(k=>k!=='img').concat('img');S.sel='image';S.tab='crop';S.scr='editor';S.am=0;render();commit()};im.onerror=()=>URL.revokeObjectURL(u);im.src=u}
 function pickImg(){if(!S.hasImg&&S.T.length+2>10)return;const i=document.createElement('input');i.type='file';i.accept='image/*';i.style.display='none';i.onchange=()=>{setImg(i.files[0]);i.remove()};document.body.appendChild(i);i.click()}
 ['dragover','drop'].forEach(n=>document.addEventListener(n,e=>{if(S.scr!=='editor'||!e.dataTransfer||![...(e.dataTransfer.types||[])].includes('Files'))return;e.preventDefault();if(n==='drop'){const f=e.dataTransfer.files[0];if(f&&(/^video\//.test(f.type)||/\.(mp4|mov|m4v|webm)$/i.test(f.name||'')))setVid(f);else setImg(f)}}));
 let ID=null;
