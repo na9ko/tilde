@@ -633,7 +633,7 @@ body.gl[data-t=E2] .app.lnd2m,[data-t=E2] .app.lnd2m{background:
 .lnd2m .fw2{font-size:17px}
 .mwr .fw2{transform:none!important;gap:0}.mwr .fw2 i{display:none}
 .mbar{position:sticky;bottom:0;z-index:30;display:flex;gap:10px;padding:34px 16px 16px;background:linear-gradient(rgba(34,24,60,0),rgba(34,24,60,.94) 52%)}
-.mbar{gap:8px}.mbar .btn{flex:1;text-align:center;padding:17px 4px!important;font-size:13px!important;white-space:nowrap}.mbar .btn.p{flex:.6}
+.mbar{gap:8px}.mbar .btn{flex:1;text-align:center;padding:17px 4px!important;font-size:15px!important;white-space:nowrap;transition:flex .4s cubic-bezier(.2,.8,.2,1),opacity .3s ease,font-size .3s ease,margin .4s ease,padding .4s ease}.mbar .btn.p{flex:.72}.mbar .btn.how{flex:0 0 0;min-width:0;max-width:0;padding-left:0!important;padding-right:0!important;margin-left:-8px;opacity:0;visibility:hidden;overflow:hidden;pointer-events:none}.mbar.end .btn{font-size:13px!important}.mbar.end .btn.p{flex:.6}.mbar.end .btn.how{flex:1;max-width:none;padding-left:4px!important;padding-right:4px!important;margin-left:0;opacity:1;visibility:visible;pointer-events:auto}
 .gal2.mob{margin-top:0;padding:20px 16px 40px;--gk:.5;position:relative;z-index:2}
 .gal2.mob h2{font-size:46px}.gal2.mob .gs{font-size:14px;max-width:none}
 .gal2.mob .gg{grid-template-columns:1fr 1fr;gap:10px;margin-top:26px}
@@ -1365,7 +1365,7 @@ const mockOld=`<div class="phone2"><i class="sb a"></i><i class="sb b"></i><i cl
  const mock=`<div class="phw"><div class="phglow"></div>${ph3h}</div>`;
  if(mv){
   const mwd=LMW.map(wd).join(''),note='<div class="mdesc">Turn words, photos and video into animated type posters. Make stories, covers and promos, then export as video, image or still.</div><div class="mnote">Free &middot; runs in your browser &middot; no sign-up</div>',
-  bar='<div class="mbar"><span class="btn p go" data-a="go:editor">Start</span><span class="btn q go" data-a="go:templates">Start from template</span><span class="btn q go" data-a="go:how">How it works</span></div>',
+  bar='<div class="mbar"><span class="btn p go" data-a="go:editor">Start</span><span class="btn q go" data-a="go:templates">Start from template</span><span class="btn q go how" data-a="go:how">How it works</span></div>',
   hd='<h1 class="hdm"><span class="ol">Make</span><span class="fl">waves.</span></h1>',
   cur=(LMW.find(a=>a[0]===S.fx)||['','wave'])[1].toLowerCase();
   const hero=`<div class="mh">${hd}</div>${note}<div class="mph"><div class="phglow"></div>${ph3h}</div>`;
@@ -1873,6 +1873,10 @@ document.addEventListener('touchmove',e=>{if(!t)return;const q=[...e.touches].fi
 document.addEventListener('touchend',fin,{passive:true});document.addEventListener('touchcancel',fin,{passive:true})})();
 function galFit(){const g=document.querySelector('.gal2'),gg=document.querySelector('.gg');if(!g||!gg||g.classList.contains('mob'))return;const k=LK,vh=innerHeight/k;g.classList.toggle('cmp',vh<960);const row=(vh-gg.offsetTop-20-28)/2;g.style.setProperty('--gk',Math.max(.5,Math.min(1,(row-52)/442)).toFixed(3))}
 let RZL=0;window.addEventListener('resize',()=>{clearTimeout(RZL);RZL=setTimeout(()=>{if(setDev()||S.scr==='templates')render();else{fitStage();applyText()}},120)});setDev();render();
+
+/* mobile: reveal 'How it works' in the bottom bar once the page is scrolled to the end */
+function mbarEnd(){const b=document.querySelector('.mbar');if(!b)return;const se=document.scrollingElement||document.documentElement,end=se.scrollTop+innerHeight>=se.scrollHeight-90;b.classList.toggle('end',end)}
+window.addEventListener('scroll',mbarEnd,{passive:true});window.addEventListener('resize',mbarEnd);setInterval(mbarEnd,400);
 /* gallery lightbox */
 (function(){let box=null;
 function close(){if(!box)return;const b=box;box=null;b.classList.remove('on');setTimeout(()=>b.remove(),360)}
