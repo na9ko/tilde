@@ -1353,7 +1353,8 @@ function fitStage(){const ph=S.d==='phone',W=ph?390:1280,vw=innerWidth,vh=innerH
   else{const AH=Math.max(800,vh/k);app.style.height=AH+'px';inn.style.height='800px';inn.style.marginTop=(AH-800)/2+'px'}}
  st.style.width=AW+'px';st.style.marginLeft='0';st.style.marginTop='0';st.style.transform=`scale(${k})`;
  {const mp=ap0&&ap0.querySelector('.mph');if(mp){const vhk=vh/k,top=(mp.getBoundingClientRect().top-ap0.getBoundingClientRect().top)/k,mb=ap0.querySelector('.mbar'),av=vhk-top-(mb?mb.offsetHeight-34:60)-8;mp.style.setProperty('--pk',Math.max(.42,Math.min(.82,(av-16)/752)).toFixed(3))}}
- $('wrap').style.height=Math.ceil((app?app.offsetHeight:800)*k)+'px';galFit()}
+ galFit();$('wrap').style.height=Math.ceil(app?app.getBoundingClientRect().height:800*k)+'px'}
+addEventListener('load',()=>{setTimeout(fitStage,300);setTimeout(fitStage,1500)});
 function setDev(){const d=innerWidth<760||(innerWidth<1100&&innerHeight>innerWidth)?'phone':'desktop';if(d!==S.d){S.d=d;return true}return false}
 function render(){if(S.scr==='editor'&&PSC!=='editor'&&PSC!=='export')HINT=1;PSC=S.scr;if(S.scr!=='editor')S.lv=0;if(S.crop&&(!(S.hasImg&&S.img)||S.sel!=='image'||S.scr!=='editor'))S.crop=null;
  document.body.dataset.t='E2';
