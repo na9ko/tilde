@@ -1474,6 +1474,7 @@ function render(){histSync();if(S.scr==='editor'&&PSC!=='editor'&&PSC!=='export'
  window.__rend=1;{const o=document.getElementById('mbarfix');if(o)o.remove()}$('stage').innerHTML=screen();{const mb=document.querySelector('#stage .mbar');if(mb){const h=mb.offsetHeight,sp=document.createElement('div');sp.className='mbspc';sp.style.height=Math.max(0,h-34)+'px';mb.parentNode.insertBefore(sp,mb);const w=document.createElement('div'),ap=document.querySelector('#stage .app');w.id='mbarfix';w.className='mbarfix app';if(ap)w.setAttribute('style',(ap.getAttribute('style')||'').split(';').filter(x=>/^\s*--/.test(x)).join(';'));w.appendChild(mb);document.body.appendChild(w)}}attachBG();afterRender();window.__rend=0;
  const rest=()=>{if(keep.length){const all=$('stage').querySelectorAll(SCS);keep.forEach(([i,t,l])=>{const e=all[i];if(e&&(t||l)){e.scrollTop=t;e.scrollLeft=l}})}};
  fitStage();TXK='';applyText();rest();requestAnimationFrame(rest);
+ {const ed=document.querySelector('.pt.editing');if(ed&&document.activeElement!==ed){ed.focus();const r=document.createRange();r.selectNodeContents(ed);if(!S.sa)r.collapse(false);S.sa=0;const sl=getSelection();sl.removeAllRanges();sl.addRange(r)}}
 }
 /* ---- water background ---- */
 const BGV={C:{base:[.105,.155,.185],c:[[.25,.82,.76],[.31,.55,1],[.62,.91,.78],[.40,.45,.90]],a:[.38,.38,.22,.26]}};
@@ -1694,7 +1695,7 @@ let LSCR='';function afterRender(){if(LSCR!==S.scr){LSCR=S.scr;scrollTo(0,0)}edL
    if(sib.length){const w=mk();t.after(w);sib.forEach(x=>w.firstChild.appendChild(x));w.offsetHeight;fin(w);requestAnimationFrame(()=>w.classList.add('open'))}}
   else if(G.ghost){const w=mk(G.ghost);w.classList.add('open','done');t.after(w);w.offsetHeight;fin(w);requestAnimationFrame(()=>{w.classList.remove('done','open')})}}}
  TXK='';attachPGL();paint();if(S.scr==='landing'){attachLP();tagC();demoStart();galInit()}else if(DEMO){clearInterval(DEMO);DEMO=0}
- {const ed=document.querySelector('.pt.editing');if(ed&&document.activeElement!==ed){ed.focus();const r=document.createRange();r.selectNodeContents(ed);if(!S.sa)r.collapse(false);S.sa=0;const sl=getSelection();sl.removeAllRanges();sl.addRange(r)}}
+ 
  
  const st=$('stage');
  const sk=S.scr+S.d;
