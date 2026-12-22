@@ -815,6 +815,8 @@ body.gl[data-t=E2] .app.lnd2m,[data-t=E2] .app.lnd2m{background:
 .tplq b{font:700 20px 'Space Grotesk',Inter,sans-serif}.tplq p{margin:0 0 4px;font:400 13px/1.5 Inter,sans-serif;opacity:.7}
 .tplq button{font:600 13px Inter,sans-serif;padding:13px;border:1px solid #EFEDF266;background:none;color:#EFEDF2;cursor:pointer;border-radius:0}.tplq button.y{background:#F3E27A;border-color:#F3E27A;color:#18161C}
 .app.phone .uri .addw .btn{background:none!important;border:0!important;box-shadow:none!important;color:#EFEDF2!important;font:400 18px/30px 'Bebas Neue'!important;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.edsel{position:fixed;left:0;top:0;width:0;height:0;z-index:60;pointer-events:none}.edsel i{position:fixed;display:block}.edsel i.s{background:#8E74FF66}.edsel i.c{background:#B9A4FF;box-shadow:0 0 0 1px #18161C99;animation:edc 1.06s steps(1) infinite}@keyframes edc{50%{opacity:0}}
+.pt.editing.cc{caret-color:transparent}.pt.editing.cc::selection,.pt.editing.cc *::selection{background:transparent}
 .rot{display:none}
 @media (orientation:landscape) and (pointer:coarse) and (max-height:500px){.rot{display:flex;position:fixed;inset:0;z-index:2147483000;background:#18161C;color:#EFEDF2;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;touch-action:none}
 .rot i{display:block;width:44px;height:76px;border:3px solid #B9A4FF;animation:rot 2.4s cubic-bezier(.6,0,.2,1) infinite}
@@ -1964,5 +1966,17 @@ document.addEventListener('click',e=>{
  p.style.transition='transform .5s cubic-bezier(.2,.8,.2,1)';requestAnimationFrame(()=>{o.classList.add('on');p.style.transform='translate(0,0) scale(1,1)'});
  {const pr=lo.play();if(pr&&pr.catch)pr.catch(()=>{})}box=o;e.stopPropagation()},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()})})();
+
+/* editor caret and selection trimmed to the letters: the native ones use the font's full ascent and descent */
+(()=>{const L=document.createElement('div');L.className='edsel';document.body.appendChild(L);const M=document.createElement('canvas').getContext('2d');let last='',on=0;
+function metr(el){const c=getComputedStyle(el);M.font=`${c.fontStyle} ${c.fontWeight} 100px ${c.fontFamily}`;const m=M.measureText('H');const a=m.fontBoundingBoxAscent,d=m.fontBoundingBoxDescent,h=m.actualBoundingBoxAscent;return a&&h?{b:a/(a+d),c:h/(a+d)}:null}
+function draw(){const ed=document.querySelector('.pt.editing'),s=getSelection();let out='';
+ if(ed&&s.rangeCount&&ed.contains(s.anchorNode)){const r=s.getRangeAt(0),m=metr(ed);if(m){const w=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT);let n,rs=[];
+   if(r.collapsed)rs=[...r.getClientRects()].slice(-1);else while(n=w.nextNode()){if(!r.intersectsNode(n))continue;const q=document.createRange();q.setStart(n,n===r.startContainer?r.startOffset:0);q.setEnd(n,n===r.endContainer?r.endOffset:n.length);rs.push(...[...q.getClientRects()].filter(x=>x.width>.5))}
+   out=rs.map(x=>{const cap=x.height*m.c,base=x.top+x.height*m.b;return `<i class="${r.collapsed?'c':'s'}" style="left:${(r.collapsed?x.left-1:x.left).toFixed(1)}px;top:${(base-cap*1.08).toFixed(1)}px;width:${r.collapsed?2:x.width.toFixed(1)}px;height:${(cap*1.16).toFixed(1)}px"></i>`}).join('')}}
+ if(out!==last){L.innerHTML=last=out}
+ if(ed)ed.classList.toggle('cc',!!out);on=ed?requestAnimationFrame(draw):0}
+document.addEventListener('selectionchange',()=>{if(!on&&document.querySelector('.pt.editing'))on=requestAnimationFrame(draw)});
+document.addEventListener('focusin',()=>{if(!on)on=requestAnimationFrame(draw)})})();
 </script>
 </body></html>
