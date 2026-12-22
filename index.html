@@ -1814,7 +1814,7 @@ async function cfLoad(files){const by={};let bad=0,ital=0;
  else S.fmsg='No usable font found. Use .ttf, .otf, .woff or .woff2 files.';
  if(bad&&last>=0)S.fmsg+=` ${bad} file${bad>1?'s':''} could not be read.`;
  S.fmsg+=' Only upload fonts you are allowed to use.';TXK='';render();commit&&commit()}
-let INIT=null;setTimeout(async()=>{try{await cfBoot()}catch(e){}HS=[hsnap()];HI=0;INIT=HS[0];try{const sv=localStorage.getItem('tilde.auto');if(sv&&sv!==INIT){hrestore(sv);HS=[sv];HI=0;render()}}catch(e){try{localStorage.removeItem('tilde.auto')}catch(_){}}},0);
+let INIT=null;setTimeout(async()=>{try{await cfBoot()}catch(e){}HS=[hsnap()];HI=0;INIT=HS[0];try{const sv=localStorage.getItem('tilde.auto');if(sv&&sv!==INIT){hrestore(sv);HS=[sv];HI=0;if(S.scr!=='landing')render()}}catch(e){try{localStorage.removeItem('tilde.auto')}catch(_){}}},0);
 let LT=0;requestAnimationFrame(function pl(t){if(S.play){if(isVid()&&VEL&&VEL.readyState>=2){if(VEL.paused)vidPlay();if(VEL.currentTime>=LOOP-.02)VEL.currentTime=0;S.ph=Math.min(LOOP,VEL.currentTime)}else S.ph=(S.ph+Math.min(.1,(t-LT)/1000))%LOOP;const e=document.querySelector('.phd');if(e)e.style.left=S.ph/LOOP*100+'%';paint()}else if(VEL&&!VEL.paused)VEL.pause();LT=t;requestAnimationFrame(pl)});
 if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',()=>{tplFit();TXK='';paint()});
 let SWALLOW=0,PD=null;
